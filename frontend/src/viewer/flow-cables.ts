@@ -62,6 +62,7 @@ export function dropGap(pxPerMetre: number, had: number): number {
 }
 
 const VERT = `
+precision highp float;
 attribute vec3 cA;
 attribute vec3 cB;
 attribute vec4 cKind; // end 0/1, side -1/1, line 3 / rim 2 / edge 1 / core 0, level (under 0: rests)
@@ -70,12 +71,13 @@ attribute vec4 cMix;  // the sources of its drops (four digits to base 4), -, ho
 attribute vec4 cLane; // beside its way at a and at b (px)
 uniform vec2 uRes;
 uniform float uPx;
-uniform float uTime;
+uniform highp float uTime;
+uniform float uGap;
 uniform vec2 uLane;
 varying vec2 vAt;
 varying vec4 vForm;   // length, half width (px), edge, rests
 varying vec4 vMix;
-varying vec2 vDist;   // metres over w, 1 over w: straight on the screen, right in depth
+varying vec2 vDist;   // wrapped metres over w, 1 over w: straight on the screen, right in depth
 varying float vPull;
 void main() {
   vec4 a = modelViewMatrix * vec4(cA + vec3(cLane.x * uLane.x, 0.0, cLane.y * uLane.y), 1.0);
@@ -107,14 +109,21 @@ void main() {
   vAt = vec2(along, cKind.y * reach);
   vForm = vec4(len, halfW, cKind.z, rests);
   vMix = cMix;
-  float d = cRun.x + cRun.y * mix(ta, tb, cKind.x) + (along - len * cKind.x) / metre - uTime * cRun.z - cRun.w;
+  float alongM = cRun.x + cRun.y * mix(ta, tb, cKind.x) + (along - len * cKind.x) / metre;
+  // wrap the run: mediump loses fract() once metres or uTime grow
+  float cycle = max(uGap, 0.001) * ${f(MIX_PARTS)};
+  float d = alongM - cRun.x + mod(cRun.x - (uTime * cRun.z + cRun.w), cycle);
   vDist = vec2(d, 1.0) / w;
   vPull = 1.0 / metre * w;
   gl_Position = vec4(p / (0.5 * uRes), 0.0, 1.0);
 }`;
 
 const FRAG = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
+#else
+precision mediump float;
+#endif
 uniform float uOn;
 uniform float uGap;
 uniform vec3 uSun;
@@ -147,6 +156,16 @@ void main() {
   }
   gl_FragColor = vec4(col, a * uOn * vMix.z);
 }`;
+
+/**
+ * Metres along a cable, wrapped to one colour cycle (`MIX_PARTS` drops). The shader does the same in the vertex
+ * stage so a mediump fragment shader still sees a small value for `fract`.
+ */
+export function wrapCableRun(dist: number, time: number, speed: number, offset: number, gap: number): number {
+  const cycle = Math.max(gap, 1e-6) * MIX_PARTS;
+  const travelled = time * speed + offset;
+  return dist - travelled - Math.floor((dist - travelled) / cycle) * cycle;
+}
 
 /** The digit of a source in the shader. */
 const SOURCE_NO = { solar: 0, battery: 1, grid: 2 };

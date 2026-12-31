@@ -23,6 +23,15 @@ export const cableLevel = (watts: number): number => (watts < CABLE_IDLE ? 0 : M
 
 /** A cable's colours come round again after so many drops of light. */
 export const MIX_PARTS = 4;
+
+/**
+ * Whether the 3D view must keep drawing for the flow: a module's line above 0.5 W, or a power-flow cable that is
+ * not at rest, unless the device asked for reduced motion (then the cables stand still).
+ */
+export function flowNeedsFrames(flows: readonly { power: number; mix?: unknown }[], reduced: boolean): boolean {
+  return flows.some((f) => f.power > 0.5 && !(f.mix && (f.power < CABLE_IDLE || reduced)));
+}
+
 const SOURCES = ["solar", "battery", "grid"] as const;
 /**
  * The source of each drop of the round, in the shares they give: one that gives a little has one drop at least, and the
