@@ -161,7 +161,7 @@ import { buildOpeningParts, CLOSED, openingCover, type OpeningState } from "./op
 import { circlePath, cleaningPath, crossesOutline, freeWay, roundTrip, stepRobot, type RobotInfo, type RobotMotion } from "./robot.ts";
 import { decorDelay, lowEndDevice, nextSlowStep, petDelay, readSlow, SLOW_KEY, SLOW_RATIO, SLOW_SAMPLES, SLOW_WARMUP_MS, slowFrames, softwareGpu, TurnPixels, type SlowStep } from "./pace.ts";
 import type { RestKit } from "./rest-pace.ts";
-import { flowSpeed } from "./flow-style.ts";
+import { flowNeedsFrames, flowSpeed } from "./flow-style.ts";
 import { HALO_SIZE, haloSize } from "./halo-size.ts";
 import { plotBox, refitOnResize, showsAll, startViewRadius, stillFitted, type FitMargin, type FitView } from "./fit.ts";
 import { formatTime, type TimeStyle } from "../time-text.ts";
@@ -2389,7 +2389,7 @@ export class FloorplanViewer {
     }
     this.flowPhase = next;
     // nobody wants moving light: the cables stand still, and no frame is drawn for them (a module's lines go on as before)
-    this.flowActive = flows.some((f) => f.power > 0.5 && !(f.mix && (f.power < 5 || this.motionQuery?.matches)));
+    this.flowActive = flowNeedsFrames(flows, !!this.motionQuery?.matches);
     for (const fv of this.floors) this.buildFlows(fv);
     this.setCables();
     this.invalidate();
@@ -8162,7 +8162,8 @@ export class FloorplanViewer {
     if (flashing) busy.push("flash");
     if (warming) busy.push("warm");
     if (roofMoving) busy.push("roof");
-    if (this.flowActive) busy.push("flow");
+    const cablesRun = !!this.cables?.shown && flowNeedsFrames(this.flows, !!this.motionQuery?.matches);
+    if (this.flowActive || cablesRun) busy.push("flow");
     if (this.soundActive) busy.push("sound");
     if (this.poolActive) busy.push("pool");
     if (this.solarActive) busy.push("solar");
@@ -8224,7 +8225,7 @@ export class FloorplanViewer {
     // the wall at rest: what only decorates stands still (#815)
     if (this.rest?.settled) return;
     // tablet level: something new began to move (music, a robot, the energy flow …) – it shows for a while
-    const decorNow = this.flowActive || this.solarActive || this.soundActive || this.poolActive || robotsMoving || fansTurning || this.effectFloors.size > 0;
+    const decorNow = this.flowActive || cablesRun || this.solarActive || this.soundActive || this.poolActive || robotsMoving || fansTurning || this.effectFloors.size > 0;
     if (decorNow && !this.decorWas) this.lastWake = now;
     this.decorWas = decorNow;
     // colour effects: a few steps per second are enough and keep the tablet idle in between
@@ -8265,7 +8266,7 @@ export class FloorplanViewer {
         this.invalidate();
       }, festive.moving ? 66 : 250);
     }
-    const flowing = this.flowActive || this.solarActive || this.soundActive || this.poolActive;
+    const flowing = this.flowActive || cablesRun || this.solarActive || this.soundActive || this.poolActive;
     if (this.lowQuality) {
       // tablet level: every decorative animation shares one frame about 5 times a second (12 while fan blades turn,
       // fewer would make them seem to stand or turn back) and rests 30 s after the last touch

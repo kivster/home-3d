@@ -774,7 +774,8 @@ const BUDGET = { "home-3d-editor-cover-fit.js": 8 * 1024, "home-3d-editor-warnin
 // (1992 -> 1997, 667 -> 669), not speed-tested.
 // 29 Dec 2026, 2.7.0 joined (see-through glass in Day and High contrast, the editor, windows): home-3d-3d.js 1102.4 KB, gzip 344.6 KB (-> 1104, 346), late texts 233 KB (-> 236).
 // 31 Dec 2026 (speed): what measures a slow device and holds updates while the view turns: home-3d-3d.js 1106.0 KB, gzip 346.0 KB (1104 -> 1112, 346 -> 348), wall tablet (2000 -> 2012, 670 -> 673).
-const GZIP_BUDGET = { "home-3d-app.js": 45 * 1024, "home-3d-view3d.js": 116 * 1024, "home-3d-3d.js": 348 * 1024 }; // 10 Dec 2026: +#635 roof, facade and floor materials (colours, codes, the patterns' hook; 3d +2.4 KB, view3d +0.4 KB) // view3d gzip 104 KB: run 26 (9 Dec 2026), #616 + #618 together; 105 KB with #620; 106 KB with #621 (10 Dec 2026); 108 KB with #623
+// 31 Dec 2026: the power-flow cables keep drawing while they run, and the run is wrapped for mediump: home-3d-3d.js gzip 348.1 KB (348 -> 349).
+const GZIP_BUDGET = { "home-3d-app.js": 45 * 1024, "home-3d-view3d.js": 116 * 1024, "home-3d-3d.js": 349 * 1024 }; // 10 Dec 2026: +#635 roof, facade and floor materials (colours, codes, the patterns' hook; 3d +2.4 KB, view3d +0.4 KB) // view3d gzip 104 KB: run 26 (9 Dec 2026), #616 + #618 together; 105 KB with #620; 106 KB with #621 (10 Dec 2026); 108 KB with #623
 
 // What is loaded before something shows, raw and as sent (gzip), with everything those files import (#179): a module
 // moved from one bundle to another does not slip through. Every page of Home Assistant loads the main bundle; a wall
