@@ -197,7 +197,7 @@ ${this.roomInfo.get(c.id)?.length}`,box:{x:0,y:0,w:0,h:0,rank:Jn(c),keep:c.id===
 .fp3d-p2d-flow { stroke-linecap: round; opacity: 0.5; }
 .fp3d-p2d-flow-on { opacity: 0.95; stroke-dasharray: 2 9; animation: fp3d-p2d-run 0.9s linear infinite; }
 @keyframes fp3d-p2d-run { to { stroke-dashoffset: -11; } }
-@media (prefers-reduced-motion: reduce) { .fp3d-p2d-flow-on, .fp3d-p2d-power line { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .fp3d-p2d-flow-on, .fp3d-p2d-power .core, .fp3d-p2d-power .drop { animation: none; } }
 .fp3d-p2d-layer {
   position: absolute;
   inset: 0;

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { wrapCableRun } from "./flow-cables.ts";
-import { cableHalf, cableLevel, cableSize, flowNeedsFrames, flowSpeed, laneHalf, mixDrops } from "./flow-style.ts";
+import { cableHalf, cableLevel, cableSize, flowDebugLine, flowNeedsFrames, flowSpeed, laneHalf, mixDrops } from "./flow-style.ts";
 
 test("a cable carrying nothing stands still and stays thin", () => {
   assert.equal(flowSpeed(0), 0);
@@ -40,6 +40,13 @@ test("the 3D view keeps drawing while a power-flow cable runs, unless motion is 
   assert.equal(flowNeedsFrames([{ power: 3, mix: cable.mix }], false), false, "a cable at rest");
   assert.equal(flowNeedsFrames([{ power: 2 }], false), true, "a module's line");
   assert.equal(flowNeedsFrames([], false), false);
+});
+
+test("the flow diagnostic names reduced motion and a cable clock that is not advancing", () => {
+  assert.equal(
+    flowDebugLine({ reduced: true, flow: false, cables: 12, time: 0, low: false, rest: false, hidden: false }),
+    "flow off, reduced yes, cables 12, t 0.0, low no, rest no, hidden no",
+  );
 });
 
 /** IEEE-754 binary16, the usual width of mediump. */

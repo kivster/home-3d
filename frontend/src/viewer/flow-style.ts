@@ -32,6 +32,11 @@ export function flowNeedsFrames(flows: readonly { power: number; mix?: unknown }
   return flows.some((f) => f.power > 0.5 && !(f.mix && (f.power < CABLE_IDLE || reduced)));
 }
 
+/** One line for `?fp3d_flow`: why the 3D cables are moving or standing still. */
+export function flowDebugLine(s: { reduced: boolean; flow: boolean; cables: number; time: number; low: boolean; rest: boolean; hidden: boolean }): string {
+  return `flow ${s.flow ? "on" : "off"}, reduced ${s.reduced ? "yes" : "no"}, cables ${s.cables}, t ${s.time.toFixed(1)}, low ${s.low ? "yes" : "no"}, rest ${s.rest ? "yes" : "no"}, hidden ${s.hidden ? "yes" : "no"}`;
+}
+
 const SOURCES = ["solar", "battery", "grid"] as const;
 /**
  * The source of each drop of the round, in the shares they give: one that gives a little has one drop at least, and the

@@ -219,6 +219,16 @@ export class FlowCables {
     return this.pieces.length > 0 || this.fade > 0;
   }
 
+  /** Cable pieces on the picture, for the opt-in flow diagnostic. */
+  get count(): number {
+    return this.pieces.length;
+  }
+
+  /** Seconds fed to the cable shader; 0 while reduced motion holds the drops still. */
+  get time(): number {
+    return this.shared.uTime.value;
+  }
+
   private drop(id: string, l: Laid): void {
     l.over.removeFromParent();
     l.mesh.geometry.dispose();

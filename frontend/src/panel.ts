@@ -446,7 +446,7 @@ export class Floorplan3dPanel extends LitElement {
     this._haButton = prefs.get("ha_button") !== "0";
     const quality = prefs.get("quality");
     this._quality = quality === "low" || quality === "high" ? quality : "auto";
-    this._stats = prefs.get("stats") === "1" || new URLSearchParams(location.search).has("fp3d_stats");
+    this._stats = prefs.get("stats") === "1" || new URLSearchParams(location.search).has("fp3d_stats") || new URLSearchParams(location.search).has("fp3d_flow");
     const markers = prefs.get("markers");
     this._markers = markers === "none" || markers === "all" || markers === "room" || markers === "important" ? markers : "auto";
     const pinSize = prefs.get("pinSize");
