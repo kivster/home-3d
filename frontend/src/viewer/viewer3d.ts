@@ -161,7 +161,7 @@ import { buildOpeningParts, CLOSED, openingCover, type OpeningState } from "./op
 import { circlePath, cleaningPath, crossesOutline, freeWay, roundTrip, stepRobot, type RobotInfo, type RobotMotion } from "./robot.ts";
 import { decorDelay, lowEndDevice, nextSlowStep, petDelay, readSlow, SLOW_KEY, SLOW_RATIO, SLOW_SAMPLES, SLOW_WARMUP_MS, slowFrames, softwareGpu, TurnPixels, type SlowStep } from "./pace.ts";
 import type { RestKit } from "./rest-pace.ts";
-import { flowNeedsFrames, flowSpeed } from "./flow-style.ts";
+import { flowDebugLine, flowNeedsFrames, flowSpeed } from "./flow-style.ts";
 import { HALO_SIZE, haloSize } from "./halo-size.ts";
 import { plotBox, refitOnResize, showsAll, startViewRadius, stillFitted, type FitMargin, type FitView } from "./fit.ts";
 import { formatTime, type TimeStyle } from "../time-text.ts";
@@ -2401,6 +2401,19 @@ export class FloorplanViewer {
     this.cables ??= cables;
     this.setCables();
     this.invalidate();
+  }
+
+  /** Why the power-flow cables are moving or still (`?fp3d_flow`). */
+  flowDebug(): string {
+    return flowDebugLine({
+      reduced: !!this.motionQuery?.matches,
+      flow: this.flowActive,
+      cables: this.cables?.count ?? 0,
+      time: this.cables?.time ?? 0,
+      low: this.lowQuality,
+      rest: !!this.rest,
+      hidden: document.hidden || !this.onScreen,
+    });
   }
 
   private setCables(): void {

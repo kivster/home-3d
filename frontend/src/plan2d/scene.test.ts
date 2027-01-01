@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { emptyBuilding, newFloor, type Building, type Furniture, type Opening, type Room } from "../model.ts";
 import { PACKS_URL } from "../pack-source.ts";
@@ -209,6 +210,15 @@ test("a roller garage door is drawn with its box as a rectangle, outside or insi
   // the north wall is at z 0: the room lies at +z, so the outside box is on the negative side and the inside one on the positive
   assert.ok(Math.min(...zs(out)) < -0.2 && Math.max(...zs(out)) < 0.2);
   assert.ok(Math.max(...zs(inside)) > 0.2 && Math.min(...zs(inside)) > -0.2);
+});
+
+test("reduced motion stops the plan's cable animation", () => {
+  const css = readFileSync(new URL("./viewer2d.ts", import.meta.url), "utf8");
+  const rule = /@media \(prefers-reduced-motion: reduce\) \{([^}]+)\}/.exec(css)?.[1] ?? "";
+  // `.fp3d-p2d-power .drop` starts the animation; a bare `line` selector is weaker and loses
+  assert.match(rule, /\.fp3d-p2d-power \.core/);
+  assert.match(rule, /\.fp3d-p2d-power \.drop/);
+  assert.match(rule, /animation:\s*none/);
 });
 
 test("a phone's plan fits the rooms, not the garden (#810)", () => {

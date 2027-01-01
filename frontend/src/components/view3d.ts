@@ -9554,6 +9554,7 @@ export class Fp3dView3d extends LitElement {
       t("stats", { calls: st.calls, tris: st.triangles.toLocaleString() }),
       t(st.low ? "stats_low" : "stats_full", { r: formatNumber(this.hass, st.pixelRatio, 2) }),
       ...(this.syncMs ? [`sync ${formatNumber(this.hass, this.syncMs, 1)} ms`] : []),
+      ...(new URLSearchParams(location.search).has("fp3d_flow") && this.viewer && "flowDebug" in this.viewer ? [(this.viewer as { flowDebug(): string }).flowDebug()] : []),
     ].join(" · ");
   }
 
